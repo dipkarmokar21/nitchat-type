@@ -1,0 +1,40 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["lyrics_typing"]
+}
+
+model Track {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title     String
+  artist    String
+  tag       String
+  youtubeId String   @default("") @map("youtube_id")
+  lines     Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt(sort: Desc), id], map: "tracks_created_idx")
+  @@map("tracks")
+  @@schema("lyrics_typing")
+}
+
+model Score {
+  id         String   @id @db.Uuid
+  playerName String   @map("player_name")
+  trackTitle String   @map("track_title")
+  wpm        Int
+  accuracy   Int
+  score      Int
+  maxCombo   Int      @map("max_combo")
+  mode       String
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([wpm(sort: Desc), accuracy(sort: Desc), createdAt, id], map: "scores_leaderboard_idx")
+  @@map("scores")
+  @@schema("lyrics_typing")
+}
